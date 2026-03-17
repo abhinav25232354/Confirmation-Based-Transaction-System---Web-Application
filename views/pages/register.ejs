@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | Confirmation-Based Transaction System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="auth-body">
+    <main class="auth-shell auth-shell-wide">
+      <section class="hero-panel">
+        <span class="eyebrow">Academic Simulation</span>
+        <h1>Create a transaction account</h1>
+        <p>
+          Register a sender or receiver profile with an opening balance and start testing confirmation-based transfers.
+        </p>
+      </section>
+      <section class="auth-panel">
+        <div class="brand-lockup">
+          <span class="brand-badge">CBTS</span>
+          <div>
+            <h2>New account</h2>
+            <p>Fill in the details below to enter the system.</p>
+          </div>
+        </div>
+        <% if (flash) { %>
+          <div class="flash <%= flash.type %>"><%= flash.message %></div>
+        <% } %>
+        <form method="post" action="/register" class="stack-form">
+          <label>
+            <span>Name</span>
+            <input type="text" name="name" value="<%= form.name %>" required />
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" value="<%= form.email %>" required />
+          </label>
+          <label>
+            <span>Opening balance</span>
+            <input type="number" name="balance" value="<%= form.balance %>" min="500" step="0.01" required />
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" name="password" value="<%= form.password %>" required />
+          </label>
+          <label>
+            <span>Confirm password</span>
+            <input type="password" name="confirmPassword" value="<%= form.confirmPassword %>" required />
+          </label>
+          <button type="submit" class="primary-btn">Create account</button>
+        </form>
+        <p class="auth-link">Already registered? <a href="/login">Go to login</a></p>
+      </section>
+    </main>
+  </body>
+</html>

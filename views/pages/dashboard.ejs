@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | Confirmation-Based Transaction System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="app-body">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Confirmation-Based Transaction System</p>
+        <h1>Welcome, <%= currentUser.name %></h1>
+      </div>
+      <form method="post" action="/logout">
+        <button type="submit" class="secondary-btn">Logout</button>
+      </form>
+    </header>
+    <% if (flash) { %>
+      <div class="flash <%= flash.type %> flash-banner"><%= flash.message %></div>
+    <% } %>
+    <main class="dashboard-grid">
+      <section class="panel panel-highlight">
+        <div class="panel-heading">
+          <div>
+            <p class="label">Wallet Overview</p>
+            <h2><%= currentUser.balance %></h2>
+          </div>
+          <span class="status-pill status-completed">Active</span>
+        </div>
+        <div class="stats-row">
+          <article>
+            <span>Available</span>
+            <strong><%= currentUser.availableBalance %></strong>
+          </article>
+          <article>
+            <span>Reserved</span>
+            <strong><%= currentUser.reservedBalance %></strong>
+          </article>
+          <article>
+            <span>Pending</span>
+            <strong><%= stats.pendingCount %></strong>
+          </article>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="label">Transfer Funds</p>
+            <h2>Create Pending Transaction</h2>
+          </div>
+        </div>
+        <form method="post" action="/transactions/create" class="stack-form">
+          <label>
+            <span>Receiver</span>
+            <select name="receiverId" required>
+              <option value="">Select receiver</option>
+              <% otherUsers.forEach((user) => { %>
+                <option value="<%= user.id %>"><%= user.name %> (<%= user.email %>)</option>
+              <% }) %>
+            </select>
+          </label>
+          <label>
+            <span>Amount</span>
+            <input type="number" name="amount" min="1" step="0.01" placeholder="Enter amount" required />
+          </label>
+          <button type="submit" class="primary-btn">Create Transaction</button>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="label">Performance</p>
+            <h2>Completed Activity</h2>
+          </div>
+        </div>
+        <div class="stats-column">
+          <article>
+            <span>Money Sent</span>
+            <strong><%= stats.completedSent %></strong>
+          </article>
+          <article>
+            <span>Money Received</span>
+            <strong><%= stats.completedReceived %></strong>
+          </article>
+        </div>
+      </section>
+      <section class="panel panel-wide">
+        <div class="panel-heading">
+          <div>
+            <p class="label">Transaction History</p>
+            <h2>Pending, Completed, and Cancelled Records</h2>
+          </div>
+        </div>
+        <% if (history.length === 0) { %>
+          <div class="empty-state">
+            <h3>No transactions yet</h3>
+            <p>Create your first transaction to see pending confirmations and history here.</p>
+          </div>
+        <% } else { %>
+          <div class="history-list">
+            <% history.forEach((item) => { %>
+              <article class="transaction-card">
+                <div class="transaction-main">
+                  <div>
+                    <div class="transaction-topline">
+                      <h3><%= item.formattedAmount %></h3>
+                      <span class="status-pill status-<%= item.status.toLowerCase() %>"><%= item.status %></span>
+                    </div>
+                    <p class="transaction-meta">
+                      Sender: <strong><%= item.sender_name %></strong> | Receiver: <strong><%= item.receiver_name %></strong>
+                    </p>
+                    <p class="transaction-meta">Created: <%= item.created_at %></p>
+                    <% if (item.isSender && item.status === "PENDING") { %>
+                      <p class="confirmation-note">
+                        Share this code with the receiver: <strong><%= item.confirmation_code %></strong>
+                      </p>
+                    <% } %>
+                  </div>
+                  <div class="action-zone">
+                    <% if (item.canCancel) { %>
+                      <form method="post" action="/transactions/<%= item.id %>/cancel" class="inline-form">
+                        <button type="submit" class="danger-btn">Cancel</button>
+                      </form>
+                    <% } %>
+                    <% if (item.canConfirm) { %>
+                      <form method="post" action="/transactions/<%= item.id %>/confirm" class="confirm-form">
+                        <input type="text" name="code" placeholder="Enter code" required />
+                        <button type="submit" class="primary-btn">Confirm</button>
+                      </form>
+                    <% } %>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </body>
+</html>
